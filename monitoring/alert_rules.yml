@@ -1,0 +1,23 @@
+groups:
+  - name: warehouse
+    rules:
+      - alert: HighConsumerLag
+        expr: consumer_lag{job="warehouse-lag-exporter"} > 10
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: Warehouse consumer has more than 10 uncommitted records
+      - alert: ConsumerDown
+        expr: up{job="warehouse-consumer"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: Prometheus cannot scrape the warehouse consumer
+      - alert: CassandraWriteErrors
+        expr: sum(increase(cassandra_write_errors_total{job="warehouse-consumer"}[1m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: The consumer observed Cassandra write errors in the last minute

@@ -1,0 +1,246 @@
+{
+  "uid": "warehouse-overview",
+  "title": "Warehouse Overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Consumer lag by partition",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "warehouse-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "consumer_lag{job=\"warehouse-lag-exporter\"}",
+          "legendFormat": "{{topic}} / {{partition}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "warehouse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Throughput",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "warehouse-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(events_processed_total{job=\"warehouse-consumer\"}[1m]))",
+          "legendFormat": "applied/s",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "warehouse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Cassandra write errors",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "warehouse-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(cassandra_write_errors_total{job=\"warehouse-consumer\"}[1m]))",
+          "legendFormat": "errors/min",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "warehouse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Processing latency p95",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "warehouse-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(event_processing_duration_seconds_bucket{job=\"warehouse-consumer\"}[1m])))",
+          "legendFormat": "p95",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "warehouse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "DLQ event rate",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "warehouse-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(dlq_events_total{job=\"warehouse-consumer\"}[1m]))",
+          "legendFormat": "DLQ/s",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "warehouse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Duplicate and stale events",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "warehouse-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(duplicate_events_total{job=\"warehouse-consumer\"})",
+          "legendFormat": "duplicates",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "warehouse-prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(stale_events_total{job=\"warehouse-consumer\"})",
+          "legendFormat": "stale",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "warehouse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Consumer availability",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "warehouse-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"warehouse-consumer\"}",
+          "legendFormat": "up",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "warehouse-prometheus"
+          }
+        }
+      ]
+    }
+  ]
+}
